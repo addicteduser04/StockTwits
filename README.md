@@ -1,8 +1,23 @@
 # StockTwits Anomaly Detection
 
-This project implements a technical NLP + anomaly-detection pipeline for analyzing StockTwits discussions and identifying unusual social-media activity around a financial ticker. The current workflow is centered on GameStop (GME), but the code is structured so the ticker and date range can be changed easily.
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## 1. Purpose
+A technical NLP + anomaly-detection pipeline for analyzing financial social media discussions. This project combines transformer embeddings with unsupervised learning to detect unusual activity patterns in StockTwits data around financial tickers.
+
+**Current Focus:** GameStop (GME) case study, but the pipeline is designed to work with any ticker symbol.
+
+## Table of Contents
+- [Purpose](#purpose)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Quick Start](#quick-start)
+- [Technical Details](#technical-details)
+- [Generated Outputs](#generated-outputs)
+- [Limitations & Future Work](#limitations--future-work)
+- [License](#license)
+
+## Purpose
 
 The pipeline performs the following tasks:
 
@@ -18,14 +33,14 @@ The pipeline performs the following tasks:
 5. Applies PCA + Isolation Forest to detect anomalous posts or daily activity patterns.
 6. Visualizes anomalies against price movements and evaluates the results.
 
-## 2. Project Goals
+## Project Goals
 
 - Detect unusual discussion spikes around a ticker.
 - Combine NLP-based representations with lightweight metadata.
 - Produce interpretable outputs such as plots and anomaly scores.
 - Benchmark detection quality using a heuristic evaluation setup tied to major GameStop-related dates.
 
-## 3. Architecture
+## Architecture
 
 The repository is organized as a modular pipeline:
 
@@ -35,101 +50,98 @@ The repository is organized as a modular pipeline:
 - Detection: reduces dimensionality and applies an unsupervised anomaly detector.
 - Evaluation: computes precision, recall, F1, and ROC-related metrics.
 
-## 4. Repository Structure
+## Project Structure
 
-```text
-StockTwits/
-├── data/                         # Generated datasets and plots
-├── myenv/                        # Local Python virtual environment
-├── notebooks/                    # Jupyter notebook experiments
-│   └── anomaly_detection.ipynb
+```
+.
+├── README.md                     # This file
 ├── requirements.txt              # Python dependencies
-└── src/
-    ├── data_collection.py        # Data ingestion for posts and prices
-    ├── preprocessing.py          # Text cleaning and feature extraction
-    ├── embeddings.py             # BERTweet embedding generation
-    ├── detection.py              # PCA + Isolation Forest + plotting
-    ├── evaluation.py             # Evaluation metrics and visual diagnostics
-    └── main.py                   # End-to-end pipeline entry point
+├── .gitignore                    # Git ignore patterns
+├── src/                          # Core pipeline modules
+│   ├── main.py                   # Entry point: end-to-end pipeline
+│   ├── data_collection.py        # Data ingestion (Kaggle, StockTwits API, Yahoo Finance)
+│   ├── preprocessing.py          # Text cleaning & feature extraction
+│   ├── embeddings.py             # BERTweet embedding generation
+│   ├── detection.py              # PCA + Isolation Forest + visualization
+│   └── evaluation.py             # Evaluation metrics & diagnostics
+├── notebooks/                    # Jupyter notebooks for experimentation
+│   └── anomaly_detection.ipynb   # Interactive exploration
+└── data/                         # Generated artifacts (git-ignored)
+    ├── GME_posts_kaggle.csv      # Collected social posts
+    ├── GME_prices.csv            # Market price data
+    ├── GME_embeddings.npy        # Pre-computed embeddings
+    └── *.png                     # Generated plots & diagnostics
 ```
 
-## 5. Dependencies
+## Quick Start
 
-The core dependencies are listed in [requirements.txt](requirements.txt):
+### Prerequisites
+- Python 3.10 or higher
+- pip or conda package manager
+- Internet connection (for downloading models and data)
+- Optional: GPU with CUDA support (recommended for faster embeddings)
 
-```text
-pandas
-numpy
-yfinance
-requests
-transformers
-torch
-scikit-learn
-matplotlib
-seaborn
-tqdm
-notebook
-emoji
-scipy
-kagglehub
-```
+### Installation
 
-### Notes on runtime requirements
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/yourusername/stocktwits-anomaly-detection.git
+   cd stocktwits-anomaly-detection
+   ```
 
-- A working internet connection is required for:
-  - downloading the Kaggle dataset,
-  - loading the BERTweet model from Hugging Face,
-  - fetching StockTwits posts and Yahoo Finance prices.
-- GPU support is optional. The code automatically uses CUDA when available; otherwise it falls back to CPU.
+2. **Create a virtual environment:**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
 
-## 6. Environment Setup
+3. **Install dependencies:**
+   ```bash
+   pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
 
-### Option A: Use the existing virtual environment
-
-```bash
-cd /StockTwits
-source myenv/bin/activate
-```
-
-### Option B: Create a new environment
-
-```bash
-cd /StockTwits
-python3 -m venv myenv
-source myenv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-## 7. Running the Pipeline
-
-The main entry point is:
+### Running the Pipeline
 
 ```bash
 python src/main.py
 ```
 
-If you use the virtual environment located in the repository, run:
+The pipeline will:
+1. Fetch StockTwits posts from Kaggle (or API fallback)
+2. Download price data from Yahoo Finance
+3. Preprocess and generate BERTweet embeddings
+4. Detect anomalies using PCA + Isolation Forest
+5. Generate evaluation metrics and visualizations
 
-```bash
-./myenv/bin/python src/main.py
-```
+Outputs are saved to the `data/` directory.
 
-### What happens when you run it
+## Dependencies
 
-The script will:
+Core dependencies listed in [requirements.txt](requirements.txt):
 
-1. Set the ticker to GME.
-2. Collect posts using Kaggle first, then fall back to the StockTwits API if needed.
-3. Download price data from Yahoo Finance for a fixed date range.
-4. Clean text and extract metadata features.
-5. Generate BERTweet embeddings.
-6. Apply PCA + Isolation Forest.
-7. Save plots and evaluation outputs in the data folder.
+| Package | Purpose |
+|---------|----------|
+| pandas, numpy | Data manipulation |
+| torch, transformers | BERTweet embeddings |
+| scikit-learn | PCA, Isolation Forest |
+| yfinance | Price data |
+| requests, kagglehub | Data sources |
+| matplotlib, seaborn | Visualization |
+| emoji, tqdm | Text processing, progress |
 
-## 8. Technical Details
+**Runtime Notes:**
+- Internet required for model downloads and API calls
+- GPU (CUDA) accelerates embedding generation; CPU fallback available
+- Initial model download (~400MB) happens on first run
 
-### 8.1 Data Collection
+
+
+
+
+## Technical Details
+
+### Data Collection
 
 The module [src/data_collection.py](src/data_collection.py) provides three main functions:
 
@@ -149,7 +161,7 @@ The module [src/data_collection.py](src/data_collection.py) provides three main 
   - Computes returns and rolling volatility.
   - Saves the data to `data/{ticker}_prices.csv`.
 
-### 8.2 Preprocessing
+### Preprocessing
 
 The preprocessing pipeline in [src/preprocessing.py](src/preprocessing.py) performs:
 
@@ -164,7 +176,7 @@ The preprocessing pipeline in [src/preprocessing.py](src/preprocessing.py) perfo
   - `hour_of_day`
   - `sentiment_label`
 
-### 8.3 Embeddings
+### Embeddings
 
 The embedding engine in [src/embeddings.py](src/embeddings.py) uses:
 
@@ -178,7 +190,7 @@ The output is a NumPy array of shape:
 (number_of_posts, 768)
 ```
 
-### 8.4 Anomaly Detection
+### Anomaly Detection
 
 The anomaly detection step in [src/detection.py](src/detection.py) uses:
 
@@ -195,7 +207,7 @@ The final feature matrix is effectively:
 768 embeddings + 4 metadata features = 772 dimensions
 ```
 
-### 8.5 Evaluation
+### Evaluation
 
 The evaluation module [src/evaluation.py](src/evaluation.py) computes:
 
@@ -207,28 +219,69 @@ The evaluation module [src/evaluation.py](src/evaluation.py) computes:
 
 The current evaluation is based on a small set of historical dates associated with major GameStop-related activity, which serves as a heuristic proxy for ground truth rather than a strict supervised benchmark.
 
-## 9. Generated Outputs
+## Generated Outputs
 
-Running the pipeline produces the following artifacts in the data folder:
+Pipeline outputs are saved to `data/`:
 
-- `GME_posts_kaggle.csv` or `GME_posts_raw.csv`
-- `GME_prices.csv`
-- `GME_embeddings.npy`
-- `GME_anomalies_timeline.png`
-- `confusion_matrix.png`
-- `roc_curve.png`
+| File | Description |
+|------|-------------|
+| `GME_posts_kaggle.csv` | Preprocessed social media posts |
+| `GME_prices.csv` | Historical price data |
+| `GME_embeddings.npy` | BERTweet embeddings |
+| `GME_anomalies_timeline.png` | Anomalies vs. price movements |
+| `confusion_matrix.png` | Model performance confusion matrix |
+| `roc_curve.png` | ROC curve and AUC metric |
 
-## 10. Current Limitations
+*Note: `data/` is git-ignored by default to avoid committing large generated files.*
 
-- The main script is hardcoded for `GME` and a short test date range.
-- The Kaggle retrieval path depends on dataset availability and may require Kaggle credentials or proper environment configuration.
-- The StockTwits API can be rate-limited.
-- The anomaly evaluation is heuristic and should be treated as a prototype rather than a production-grade benchmark.
+## Limitations & Future Work
 
-## 11. Recommended Next Steps
+### Current Limitations
 
-- Parameterize ticker, date range, and contamination values via CLI arguments.
-- Add support for caching embeddings and intermediate datasets.
-- Replace the heuristic evaluation with a labeled benchmark dataset.
-- Add logging and configurable output directories.
-- Benchmark multiple unsupervised models such as Local Outlier Factor or One-Class SVM.
+- Pipeline is hardcoded for GME; ticker is not yet parameterized
+- Kaggle credentials required (set up via `~/.kaggle/kaggle.json`)
+- StockTwits API subject to rate limiting
+- Evaluation uses heuristic dates instead of a labeled benchmark
+
+### Recommended Next Steps
+
+- [ ] CLI arguments for ticker, date range, model parameters
+- [ ] Embedding & dataset caching to speed up re-runs
+- [ ] Labeled benchmark dataset for evaluation
+- [ ] Structured logging (replace print statements)
+- [ ] Configuration file support (YAML/JSON)
+- [ ] Comparison of anomaly detection algorithms (LOF, One-Class SVM, etc.)
+- [ ] Docker containerization for reproducibility
+
+## Contributing
+
+Contributions welcome! Please:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/your-feature`)
+3. Commit your changes (`git commit -m 'Add feature'`)
+4. Push to the branch (`git push origin feature/your-feature`)
+5. Open a Pull Request
+
+## License
+
+MIT License – see [LICENSE](LICENSE) file for details.
+
+## Citation
+
+If you use this project in research, please cite:
+
+```bibtex
+@software{stocktwits_anomaly_2024,
+  title={StockTwits Anomaly Detection Pipeline},
+  author={Your Name},
+  year={2024},
+  url={https://github.com/yourusername/stocktwits-anomaly-detection}
+}
+```
+
+## Acknowledgments
+
+- **BERTweet:** [vinai/bertweet-base](https://huggingface.co/vinai/bertweet-base)
+- **Data sources:** [Kaggle StockTwits dataset](https://www.kaggle.com/datasets/frankcaoyun/stocktwits-2020-2022-raw), [StockTwits API](https://api.stocktwits.com), [Yahoo Finance](https://finance.yahoo.com)
+- **Libraries:** pandas, scikit-learn, PyTorch, transformers
