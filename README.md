@@ -87,14 +87,14 @@ kagglehub
 ### Option A: Use the existing virtual environment
 
 ```bash
-cd /home/sifeddine/Documents/ENSIAS/S4/P2/NLP/StockTwits
+cd /StockTwits
 source myenv/bin/activate
 ```
 
 ### Option B: Create a new environment
 
 ```bash
-cd /home/sifeddine/Documents/ENSIAS/S4/P2/NLP/StockTwits
+cd /StockTwits
 python3 -m venv myenv
 source myenv/bin/activate
 python -m pip install --upgrade pip
