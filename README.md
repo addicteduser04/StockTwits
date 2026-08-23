@@ -85,7 +85,7 @@ The repository is organized as a modular pipeline:
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/yourusername/stocktwits-anomaly-detection.git
+   git clone https://github.com/addicteduser04/stocktwits-anomaly-detection.git
    cd stocktwits-anomaly-detection
    ```
 
